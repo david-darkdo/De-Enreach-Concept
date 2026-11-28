@@ -21,6 +21,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { getCanonicalProductUrl, getCanonicalProductPath } from "@/lib/product-url";
 import { getCanonicalOrigin } from "@/lib/origin";
+import { useAppSettings, waLink } from "@/lib/settings";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ params }) => {
@@ -155,6 +156,7 @@ function publicImageUrl(path: string | null | undefined): string {
 
 function ProductDetailPage() {
   const { product, origin, taxonomy, related } = Route.useLoaderData();
+  const { data: settings } = useAppSettings();
   const { user } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites();
 
@@ -346,10 +348,9 @@ function ProductDetailPage() {
   }, [product, masterDoc, taxonomy]);
 
   const whatsappInquiryUrl = useMemo(() => {
-    const phone = "2347081593438";
     const msg = `Hello Enreach Concepts, I am interested in ${product.name} (Code: ${product.code}, Price: ₦${Number(product.price).toLocaleString()}/${pricingUnit}). URL: ${canonicalProductUrl}`;
-    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-  }, [product, canonicalProductUrl, pricingUnit]);
+    return waLink(settings?.sales_whatsapp, msg);
+  }, [settings?.sales_whatsapp, product, canonicalProductUrl, pricingUnit]);
 
   const customerNarrative = product.generated_description || product.short_description || "";
 
