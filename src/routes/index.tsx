@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useSuspenseQuery, queryOptions, infiniteQueryOptions } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -62,6 +62,7 @@ export const Route = createFileRoute("/")({
 
 function FeedPage() {
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const { data: tax } = useSuspenseQuery(taxonomyQuery);
   const feedQuery = useInfiniteQuery(feedInfiniteQuery(search));
 
@@ -76,6 +77,14 @@ function FeedPage() {
     ? tax.subcategories.filter((s: any) => s.category_id === activeCategory.id)
     : [];
   const activeSub = subcategoriesForCat.find((s) => s.slug === search.subcategory);
+
+  // Feed taxonomy controls are filters, not navigation away from the feed.
+  const setType = (slug?: string) =>
+    navigate({ to: "/", search: { type: slug, category: undefined, subcategory: undefined } });
+  const setCategory = (slug?: string) =>
+    navigate({ to: "/", search: { ...search, category: slug, subcategory: undefined } });
+  const setSub = (slug?: string) =>
+    navigate({ to: "/", search: { ...search, subcategory: slug } });
 
   const allProducts = feedQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const totalCount = feedQuery.data?.pages[0]?.totalCount ?? 0;
@@ -103,44 +112,36 @@ function FeedPage() {
   return (
     <AppShell>
       <div className="container-app pt-4 pb-12 space-y-4">
-        {/* Type row */}
+        {/* Type row: filter the feed in place */}
         <FilterRow>
-          <Link to="/" className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
+          <Pill active={!search.type} onClick={() => setType(undefined)}>All</Pill>
           {tax.types.map((t) => (
-            <Link key={t.id} to={`/${t.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition">
+            <Pill key={t.id} active={search.type === t.slug} onClick={() => setType(t.slug)}>
               {t.name}
-            </Link>
+            </Pill>
           ))}
         </FilterRow>
 
-        {/* Category row */}
+        {/* Category filters */}
         {activeType && (
           <FilterRow tone="muted">
-            <Link to={`/${activeType.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
-            {categoriesForType.map((c) => (
-              <Link
-                key={c.id}
-                to={`/${activeType.slug}/${c.slug}`}
-                className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition"
-              >
-                {c.name}
-              </Link>
+            <Pill active={!search.category} onClick={() => setCategory(undefined)}>All</Pill>
+            {categoriesForType.map((category) => (
+              <Pill key={category.id} active={search.category === category.slug} onClick={() => setCategory(category.slug)}>
+                {category.name}
+              </Pill>
             ))}
           </FilterRow>
         )}
 
-        {/* Subcategory row */}
+        {/* Subcategory filters */}
         {activeCategory && subcategoriesForCat.length > 0 && (
           <FilterRow tone="muted">
-            <Link to={`/${activeType.slug}/${activeCategory.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
-            {subcategoriesForCat.map((s) => (
-              <Link
-                key={s.id}
-                to={`/${activeType.slug}/${activeCategory.slug}/${encodeURIComponent(s.slug)}`}
-                className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition"
-              >
-                {s.name}
-              </Link>
+            <Pill active={!search.subcategory} onClick={() => setSub(undefined)}>All</Pill>
+            {subcategoriesForCat.map((subcategory) => (
+              <Pill key={subcategory.id} active={search.subcategory === subcategory.slug} onClick={() => setSub(subcategory.slug)}>
+                {subcategory.name}
+              </Pill>
             ))}
           </FilterRow>
         )}
