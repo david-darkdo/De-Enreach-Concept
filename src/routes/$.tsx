@@ -413,7 +413,7 @@ function HierarchyLandingPage() {
             {hierarchySeoCopy(type, category, subcategory, family).heading}
           </p>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {hierarchySeoCopy(type, category, subcategory, family).description}
+            {family?.custom_ai_prompt_override || hierarchySeoCopy(type, category, subcategory, family).description}
           </p>
         </div>
 
