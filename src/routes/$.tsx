@@ -341,7 +341,9 @@ export const Route = createFileRoute("/$")({
 
     const firstImage = loaderData.products[0]?.generated_studio_image || loaderData.products[0]?.image_url || "";
     const metaImageUrl = firstImage ? publicImageUrl(firstImage) : "";
-    const canonical = family\n      ? `${origin}/${type.slug}` + (category ? `/${category.slug}` : "") + (subcategory ? `/${subcategory.slug}` : "")\n      : `${origin}/${type.slug}` + 
+    const canonical = family
+      ? `${origin}/${type.slug}` + (category ? `/${category.slug}` : "") + (subcategory ? `/${subcategory.slug}` : "")
+      : `${origin}/${type.slug}` + 
       (category ? `/${category.slug}` : "") + 
       (subcategory ? `/${subcategory.slug}` : "") + 
       (family ? `/${family.slug}` : "");
@@ -349,7 +351,8 @@ export const Route = createFileRoute("/$")({
     return {
       meta: [
         { title },
-        { name: "description", content: description },\n        ...(family ? [{ name: "robots", content: "noindex,follow" }] : []),
+        { name: "description", content: description },
+        ...(family ? [{ name: "robots", content: "noindex,follow" }] : []),
         { property: "og:type", content: "website" },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
