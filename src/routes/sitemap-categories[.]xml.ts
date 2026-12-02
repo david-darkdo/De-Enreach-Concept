@@ -20,21 +20,18 @@ export const Route = createFileRoute("/sitemap-categories.xml")({
         const urls: { loc: string; lastmod: string; priority: string }[] = [];
 
         try {
-          // Taxonomy nodes are independently addressable hierarchy landing pages.
-          const [tRes, cRes, sRes, fRes] = await Promise.all([
+          // Only product type, category and subcategory pages are SEO discovery destinations; family groups remain on-site collections.
+          const [tRes, cRes, sRes] = await Promise.all([
             supabase.from("product_types" as any).select("id, slug, created_at"),
             supabase.from("categories" as any).select("id, type_id, slug, created_at"),
             supabase.from("subcategories" as any).select("id, category_id, slug, created_at"),
-            supabase.from("family_groups" as any).select("id, category_id, subcategory_id, slug, created_at"),
           ]);
 
           const types = (tRes.data || []) as any[];
           const categories = (cRes.data || []) as any[];
           const subcategories = (sRes.data || []) as any[];
-          const families = (fRes.data || []) as any[];
           const typeMap = new Map(types.map((t) => [t.id, t]));
           const catMap = new Map(categories.map((c) => [c.id, c]));
-          const subMap = new Map(subcategories.map((sub) => [sub.id, sub]));
 
           const addPage = (segments: string[], lastmod: string | null | undefined, priority: string) => {
             const path = segments.map((segment) => encodeURIComponent(segment)).join("/");
@@ -53,14 +50,7 @@ export const Route = createFileRoute("/sitemap-categories.xml")({
             const type = category ? typeMap.get(category.type_id) : null;
             if (type?.slug && category?.slug && sub.slug) addPage([type.slug, category.slug, sub.slug], sub.created_at, "0.8");
           }
-          for (const family of families) {
-            const category = catMap.get(family.category_id);
-            const type = category ? typeMap.get(category.type_id) : null;
-            const parentSub = family.subcategory_id ? subMap.get(family.subcategory_id) : null;
-            if (type?.slug && category?.slug && family.slug) {
-              addPage(parentSub ? [type.slug, category.slug, parentSub.slug, family.slug] : [type.slug, category.slug, family.slug], family.created_at, "0.75");
-            }
-          }
+
         } catch (err) {
           console.error("Failed to generate sitemap-categories:", err);
         }
