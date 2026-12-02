@@ -357,9 +357,31 @@ const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: an
   };
   const pathKey = [type?.slug, category?.slug, subcategory?.slug]
     .filter(Boolean).map((part: string) => slug(part)).join("/");
+  const typeTitleOverrides: Record<string, string> = {
+    "tiles": "Floor & Wall Tile",
+    "doors": "Interior, Exterior & Security Door",
+    "sanitary-wares": "Bathroom & Kitchen Sanitary Ware",
+    "plumbing": "Plumbing Materials & Fittings",
+    "stainless-handrail": "Stainless Steel Handrail"
+  };
+  const categoryTitleOverrides: Record<string, string> = {
+    "tiles/ceramics": "Ceramic Floor & Wall Tile",
+    "tiles/granite": "Granite Tile & Slab",
+    "tiles/marble": "Marble Tile & Slab",
+    "doors/exterior-doors": "Exterior & Security Door",
+    "doors/interior-doors": "Interior Door",
+    "sanitary-wares/kitchen-cabinet": "Kitchen Cabinet",
+    "sanitary-wares/shower-mixer": "Shower Mixer",
+    "sanitary-wares/sink": "Kitchen Sink",
+    "sanitary-wares/toilet-seat": "Toilet & WC",
+    "sanitary-wares/wash-hand-basin": "Wash Hand Basin"
+  };
   const titleSubject = family
     ? clean(family.name) + " Collection"
-    : titleOverrides[pathKey] || clean(copy.heading);
+    : titleOverrides[pathKey]
+      || (subcategory ? clean(copy.heading)
+        : category ? categoryTitleOverrides[pathKey] || clean(copy.heading)
+        : typeTitleOverrides[slug(type?.slug)] || clean(copy.heading));
   const seoTitle = family
     ? titleSubject + " | " + brand
     : titleSubject + " Prices in Abuja | " + brand;
