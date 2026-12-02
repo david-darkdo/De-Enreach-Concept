@@ -217,7 +217,7 @@ const hierarchyQuery = (splat: string, origin: string) =>
   });
 
 
-const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: any) => {
+const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: any, products: any[] = []) => {
   const brand = "Enrich Concepts";
   const types: Record<string, string[]> = {
     "tiles": ["Floor, Wall & Porcelain Tiles in Nigeria | Enrich Concepts", "Floor & Wall Tiles for Distinctive Spaces", "Explore ceramic tiles, granite and marble surfaces for floors and walls. Compare sizes, finishes and design options in the Enrich Concepts building materials showroom."],
@@ -319,7 +319,7 @@ const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: an
     ...copy,
     // Family is a useful on-site collection grouping, not an SEO discovery
     // destination. Its parent taxonomy page owns canonical search discovery.
-    title: family ? copy.title : `${copy.heading} in ${location}${pricePhrase(products) ? " — " + pricePhrase(products) : ""} | ${brand}`,
+    title: family ? copy.title : `${copy.heading.slice(0, 34)} in Abuja${prices(products).length ? " from " + money(Math.min(...prices(products))) : ""} | ${brand}`,
     description: family
       ? copy.description
       : `${copy.description.replace(/[. ]+$/, "")}. Shop ${copy.heading.toLowerCase()} in ${location}. Current listed products are ${pricePhrase(products) || "available to enquire about"}; prices and availability may change. Contact ${brand} for current stock, exact specifications and project quotations.`.slice(0, 320)
