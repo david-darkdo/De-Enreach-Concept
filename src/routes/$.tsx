@@ -279,23 +279,51 @@ const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: an
     heading: name + " " + parent,
     description: "Explore " + name.toLowerCase() + " " + parent.toLowerCase() + " options within the " + kind.toLowerCase() + " collection. Compare product details, design considerations and project specifications at " + brand + "."
   });
-  if (family) return {
-    title: family.name + " Collection | " + brand,
-    heading: family.name + " Collection",
-    description: "Explore the " + family.name + " collection within " + category.name.toLowerCase() + " " + type.name.toLowerCase() + ". Review product details, finishes and specifications from " + brand + "."
+
+  // Abuja is the showroom's verified market location. Prices are calculated
+  // from the currently published products on this exact hierarchy page.
+  const location = "Abuja, Nigeria";
+  const money = (value: number) => "₦" + Math.round(value).toLocaleString("en-NG");
+  const prices = (products: any[]) => (products || [])
+    .map((p) => Number(p.price))
+    .filter((p) => Number.isFinite(p) && p > 0);
+  const pricePhrase = (products: any[]) => {
+    const values = prices(products);
+    if (!values.length) return "";
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return min === max ? "priced at " + money(min) : "priced from " + money(min) + " to " + money(max);
   };
-  if (subcategory) {
+
+  let copy: { title: string; heading: string; description: string };
+  if (family) {
+    copy = {
+      title: family.name + " Collection | " + brand,
+      heading: family.name + " Collection",
+      description: "Explore the " + family.name + " collection within " + category.name.toLowerCase() + " " + type.name.toLowerCase() + ". Review product details, finishes and specifications from " + brand + "."
+    };
+  } else if (subcategory) {
     const key = type.slug + "/" + category.slug + "/" + subcategory.slug;
-    const copy = subs[key];
-    return copy ? { title: copy[0], heading: copy[1], description: copy[2] } : fallback(subcategory.name, category.name, type.name);
-  }
-  if (category) {
+    const item = subs[key];
+    copy = item ? { title: item[0], heading: item[1], description: item[2] } : fallback(subcategory.name, category.name, type.name);
+  } else if (category) {
     const key = type.slug + "/" + category.slug;
-    const copy = cats[key];
-    return copy ? { title: copy[0], heading: copy[1], description: copy[2] } : fallback(category.name, type.name, type.name);
+    const item = cats[key];
+    copy = item ? { title: item[0], heading: item[1], description: item[2] } : fallback(category.name, type.name, type.name);
+  } else {
+    const item = types[type.slug];
+    copy = item ? { title: item[0], heading: item[1], description: item[2] } : fallback(type.name, "Catalogue", "Building Materials");
   }
-  const copy = types[type.slug];
-  return copy ? { title: copy[0], heading: copy[1], description: copy[2] } : fallback(type.name, "Catalogue", "Building Materials");
+
+  return {
+    ...copy,
+    // Family is a useful on-site collection grouping, not an SEO discovery
+    // destination. Its parent taxonomy page owns canonical search discovery.
+    title: family ? copy.title : `${copy.heading} in ${location}${pricePhrase(products) ? " — " + pricePhrase(products) : ""} | ${brand}`,
+    description: family
+      ? copy.description
+      : `${copy.description.replace(/[. ]+$/, "")}. Shop ${copy.heading.toLowerCase()} in ${location}. Current listed products are ${pricePhrase(products) || "available to enquire about"}; prices and availability may change. Contact ${brand} for current stock, exact specifications and project quotations.`.slice(0, 320)
+  };
 };
 
 export const Route = createFileRoute("/$")({
@@ -308,12 +336,12 @@ export const Route = createFileRoute("/$")({
     if (!loaderData) return {};
     const { type, category, subcategory, family, origin } = loaderData;
 
-    const seo = hierarchySeoCopy(type, category, subcategory, family);
+    const seo = hierarchySeoCopy(type, category, subcategory, family, loaderData.products);
     const { title, description } = seo;
 
     const firstImage = loaderData.products[0]?.generated_studio_image || loaderData.products[0]?.image_url || "";
     const metaImageUrl = firstImage ? publicImageUrl(firstImage) : "";
-    const canonical = `${origin}/${type.slug}` + 
+    const canonical = family\n      ? `${origin}/${type.slug}` + (category ? `/${category.slug}` : "") + (subcategory ? `/${subcategory.slug}` : "")\n      : `${origin}/${type.slug}` + 
       (category ? `/${category.slug}` : "") + 
       (subcategory ? `/${subcategory.slug}` : "") + 
       (family ? `/${family.slug}` : "");
@@ -321,7 +349,7 @@ export const Route = createFileRoute("/$")({
     return {
       meta: [
         { title },
-        { name: "description", content: description },
+        { name: "description", content: description },\n        ...(family ? [{ name: "robots", content: "noindex,follow" }] : []),
         { property: "og:type", content: "website" },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -410,10 +438,10 @@ function HierarchyLandingPage() {
             {type.name}{category && ` · ${category.name}`}{subcategory && ` · ${subcategory.name}`}
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {hierarchySeoCopy(type, category, subcategory, family).heading}
+            {hierarchySeoCopy(type, category, subcategory, family, products).heading}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {family?.custom_ai_prompt_override || hierarchySeoCopy(type, category, subcategory, family).description}
+            {family?.custom_ai_prompt_override || hierarchySeoCopy(type, category, subcategory, family, products).description}
           </p>
         </div>
 
