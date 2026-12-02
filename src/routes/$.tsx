@@ -405,13 +405,13 @@ function HierarchyLandingPage() {
 
         {/* Landing Page Header */}
         <div className="mt-5 border-b border-border pb-6">
-          <h1 className="font-display text-xs uppercase tracking-[0.2em] text-accent flex items-center gap-1.5">
+          <p className="font-display text-xs uppercase tracking-[0.2em] text-accent flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5" />
-            {type.name} {category && `· ${category.name}`}
-          </h1>
-          <p className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {hierarchySeoCopy(type, category, subcategory, family).heading}
+            {type.name}{category && ` · ${category.name}`}{subcategory && ` · ${subcategory.name}`}
           </p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {hierarchySeoCopy(type, category, subcategory, family).heading}
+          </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {family?.custom_ai_prompt_override || hierarchySeoCopy(type, category, subcategory, family).description}
           </p>
@@ -421,7 +421,7 @@ function HierarchyLandingPage() {
         {(childCategories.length > 0 || childSubcategories.length > 0 || childFamilies.length > 0) && (
           <div className="mt-6">
             <h2 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Explore Collections & Filters
+              Explore Related Pages
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {childCategories.map((c) => (
