@@ -220,21 +220,21 @@ function ProductDetailPage() {
   const breadcrumbs = useMemo(() => {
     const list = [{ label: "Home", path: "/" }];
     if (taxonomy.type) {
-      list.push({ label: taxonomy.type.name, path: `/?type=${taxonomy.type.slug}` });
+      list.push({ label: taxonomy.type.name, path: `/${taxonomy.type.slug}` });
       if (taxonomy.category) {
         list.push({
           label: taxonomy.category.name,
-          path: `/?type=${taxonomy.type.slug}&category=${taxonomy.category.slug}`,
+          path: `/${taxonomy.type.slug}/${taxonomy.category.slug}`,
         });
         if (taxonomy.subcategory) {
           list.push({
             label: taxonomy.subcategory.name,
-            path: `/?type=${taxonomy.type.slug}&category=${taxonomy.category.slug}&subcategory=${taxonomy.subcategory.slug}`,
+            path: `/${taxonomy.type.slug}/${taxonomy.category.slug}/${taxonomy.subcategory.slug}`,
           });
           if (taxonomy.family) {
             list.push({
               label: taxonomy.family.name,
-              path: `/?type=${taxonomy.type.slug}&category=${taxonomy.category.slug}&subcategory=${taxonomy.subcategory.slug}`,
+              path: `/${taxonomy.type.slug}/${taxonomy.category.slug}/${taxonomy.subcategory.slug}/${taxonomy.family.slug}`,
             });
           }
         }
