@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useSuspenseQuery, queryOptions, infiniteQueryOptions } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -62,7 +62,6 @@ export const Route = createFileRoute("/")({
 
 function FeedPage() {
   const search = Route.useSearch();
-  const navigate = useNavigate();
   const { data: tax } = useSuspenseQuery(taxonomyQuery);
   const feedQuery = useInfiniteQuery(feedInfiniteQuery(search));
 
@@ -77,16 +76,6 @@ function FeedPage() {
     ? tax.subcategories.filter((s: any) => s.category_id === activeCategory.id)
     : [];
   const activeSub = subcategoriesForCat.find((s) => s.slug === search.subcategory);
-
-  const setType = (slug?: string) =>
-    navigate({ to: "/", search: { type: slug, category: undefined, subcategory: undefined } });
-  const setCategory = (slug?: string) =>
-    navigate({
-      to: "/",
-      search: { ...search, category: slug, subcategory: undefined },
-    });
-  const setSub = (slug?: string) =>
-    navigate({ to: "/", search: { ...search, subcategory: slug } });
 
   const allProducts = feedQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const totalCount = feedQuery.data?.pages[0]?.totalCount ?? 0;
@@ -116,30 +105,26 @@ function FeedPage() {
       <div className="container-app pt-4 pb-12 space-y-4">
         {/* Type row */}
         <FilterRow>
-          <Pill active={!search.type} onClick={() => setType(undefined)}>
-            All
-          </Pill>
+          <Link to="/" className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
           {tax.types.map((t) => (
-            <Pill key={t.id} active={search.type === t.slug} onClick={() => setType(t.slug)}>
+            <Link key={t.id} to={`/${t.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition">
               {t.name}
-            </Pill>
+            </Link>
           ))}
         </FilterRow>
 
         {/* Category row */}
         {activeType && (
           <FilterRow tone="muted">
-            <Pill active={!search.category} onClick={() => setCategory(undefined)}>
-              All
-            </Pill>
+            <Link to={`/${activeType.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
             {categoriesForType.map((c) => (
-              <Pill
+              <Link
                 key={c.id}
-                active={search.category === c.slug}
-                onClick={() => setCategory(c.slug)}
+                to={`/${activeType.slug}/${c.slug}`}
+                className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition"
               >
                 {c.name}
-              </Pill>
+              </Link>
             ))}
           </FilterRow>
         )}
@@ -147,17 +132,15 @@ function FeedPage() {
         {/* Subcategory row */}
         {activeCategory && subcategoriesForCat.length > 0 && (
           <FilterRow tone="muted">
-            <Pill active={!search.subcategory} onClick={() => setSub(undefined)}>
-              All Sizes
-            </Pill>
+            <Link to={`/${activeType.slug}/${activeCategory.slug}`} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">All</Link>
             {subcategoriesForCat.map((s) => (
-              <Pill
+              <Link
                 key={s.id}
-                active={search.subcategory === s.slug}
-                onClick={() => setSub(s.slug)}
+                to={`/${activeType.slug}/${activeCategory.slug}/${encodeURIComponent(s.slug)}`}
+                className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary transition"
               >
                 {s.name}
-              </Pill>
+              </Link>
             ))}
           </FilterRow>
         )}
