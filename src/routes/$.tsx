@@ -315,11 +315,58 @@ const hierarchySeoCopy = (type: any, category: any, subcategory: any, family: an
     copy = item ? { title: item[0], heading: item[1], description: item[2] } : fallback(type.name, "Catalogue", "Building Materials");
   }
 
+  // Build titles from the full taxonomy path so variants such as left/right
+  // opening doors remain explicit in search snippets.
+  const clean = (value: string) => String(value || "").trim().replace(/\\s+/g, " ");
+  const slug = (value: string) => clean(value).toLowerCase().replace(/\\s+/g, "-");
+  const titleOverrides: Record<string, string> = {
+    "doors/exterior-doors/left": "Left-Hand Exterior Security Door",
+    "doors/exterior-doors/right-door": "Right-Hand Exterior Security Door",
+    "doors/exterior-doors/universal": "Universal-Fit Exterior Security Door",
+    "doors/interior-doors/universal": "Universal-Fit Interior Door",
+    "doors/interior-doors/left-doors": "Left-Hand Interior Door",
+    "doors/interior-doors/right": "Right-Hand Interior Door",
+    "tiles/ceramics/80x80": "80×80 cm Ceramic Floor Tile",
+    "tiles/ceramics/70-140": "70×140 cm Large-Format Ceramic Tile",
+    "tiles/ceramics/60-120": "60×120 cm Ceramic Floor & Wall Tile",
+    "tiles/ceramics/60-60": "60×60 cm Ceramic Floor Tile",
+    "tiles/ceramics/40x40": "40×40 cm Ceramic Floor Tile",
+    "tiles/ceramics/30-60": "30×60 cm Ceramic Wall Tile",
+    "tiles/ceramics/25-40": "25×40 cm Ceramic Wall Tile",
+    "tiles/ceramics/20-120": "20×120 cm Long-Format Ceramic Tile",
+    "tiles/granite/60-60": "60×60 cm Granite Tile",
+    "tiles/granite/60-120": "60×120 cm Granite Tile",
+    "tiles/granite/30-60": "30×60 cm Granite Tile",
+    "tiles/granite/slabs": "Natural Granite Slabs",
+    "tiles/marble/30-60": "30×60 cm Marble Tile",
+    "tiles/marble/slab": "Natural Marble Slabs",
+    "sanitary-wares/wash-hand-basin/wall-mounted": "Wall-Mounted Wash Basin",
+    "sanitary-wares/wash-hand-basin/countertop": "Countertop Wash Basin",
+    "sanitary-wares/wash-hand-basin/under-mount": "Under-Mount Wash Basin",
+    "sanitary-wares/wash-hand-basin/pedestal": "Pedestal Wash Basin",
+    "sanitary-wares/sink/single-bowl": "Single-Bowl Kitchen Sink",
+    "sanitary-wares/sink/double-bowl": "Double-Bowl Kitchen Sink",
+    "sanitary-wares/shower-mixer/concealed": "Concealed Shower Mixer",
+    "sanitary-wares/shower-mixer/surface": "Surface-Mounted Shower Mixer",
+    "sanitary-wares/shower-mixer/exposed": "Exposed Shower Mixer",
+    "sanitary-wares/toilet-seat/wall-hung": "Wall-Hung Toilet",
+    "sanitary-wares/toilet-seat/floor-standing": "Floor-Standing Toilet",
+    "sanitary-wares/kitchen-cabinet/base-cabinet": "Kitchen Base Cabinet",
+    "sanitary-wares/kitchen-cabinet/wall-cabinet": "Kitchen Wall Cabinet",
+    "sanitary-wares/kitchen-cabinet/full-kitchen": "Complete Kitchen Cabinet Set"
+  };
+  const pathKey = [type?.slug, category?.slug, subcategory?.slug]
+    .filter(Boolean).map((part: string) => slug(part)).join("/");
+  const titleSubject = family
+    ? clean(family.name) + " Collection"
+    : titleOverrides[pathKey] || clean(copy.heading);
+  const seoTitle = family
+    ? titleSubject + " | " + brand
+    : titleSubject + " Prices in Abuja | " + brand;
+
   return {
     ...copy,
-    // Family is a useful on-site collection grouping, not an SEO discovery
-    // destination. Its parent taxonomy page owns canonical search discovery.
-    title: family ? copy.title : `${copy.heading.slice(0, 34)} in Abuja${prices(products).length ? " from " + money(Math.min(...prices(products))) : ""} | ${brand}`,
+    title: seoTitle,
     description: family
       ? copy.description
       : `${copy.description.replace(/[. ]+$/, "")}. Shop ${copy.heading.toLowerCase()} in ${location}. Current listed products are ${pricePhrase(products) || "available to enquire about"}; prices and availability may change. Contact ${brand} for current stock, exact specifications and project quotations.`.slice(0, 320)
